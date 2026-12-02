@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BeforeAccept — прогноз стоимости поездки и повышенный спрос для водителей</title>
+<meta name="description" content="BeforeAccept — Android-приложение для водителей такси: плавающее окно с прогнозом стоимости поездки и повышающим коэффициентом в текущей точке на основе официального API Яндекс Go.">
+<style>
+  :root{
+    --bg:#0f1115; --card:#171a21; --text:#e8eaf0; --muted:#9aa3b2;
+    --accent:#ffcc00; --accent-dark:#1a1a1a; --border:#262b36;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       background:var(--bg);color:var(--text);line-height:1.65}
+  .wrap{max-width:880px;margin:0 auto;padding:0 20px}
+  header{padding:64px 0 40px;text-align:center}
+  .logo{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;
+        border-radius:18px;background:var(--accent);color:var(--accent-dark);
+        font-size:34px;font-weight:800;margin-bottom:20px}
+  h1{font-size:2.2rem;letter-spacing:-.02em}
+  .tagline{color:var(--muted);font-size:1.15rem;margin-top:10px;max-width:640px;margin-left:auto;margin-right:auto}
+  .badge{display:inline-block;margin-top:18px;padding:6px 14px;border:1px solid var(--border);
+         border-radius:999px;color:var(--muted);font-size:.9rem}
+  section{padding:28px 0}
+  h2{font-size:1.4rem;margin-bottom:16px;letter-spacing:-.01em}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .card h3{font-size:1.05rem;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:.95rem}
+  .icon{font-size:1.5rem;margin-bottom:10px;display:block}
+  .panel{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:26px}
+  .panel p{color:var(--muted);margin-bottom:12px}
+  .panel p:last-child{margin-bottom:0}
+  .panel strong{color:var(--text)}
+  code{background:#0b0d11;border:1px solid var(--border);border-radius:6px;
+       padding:2px 7px;font-size:.88rem;color:#ffd966;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+  .steps{list-style:none;counter-reset:s}
+  .steps li{counter-increment:s;position:relative;padding:0 0 18px 46px;color:var(--muted)}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;width:30px;height:30px;
+       border-radius:50%;background:var(--accent);color:var(--accent-dark);
+       font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+  .steps li strong{color:var(--text)}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .btn{display:inline-block;background:var(--accent);color:var(--accent-dark);font-weight:700;
+       padding:12px 26px;border-radius:10px;margin-top:8px}
+  .btn:hover{text-decoration:none;opacity:.92}
+  footer{border-top:1px solid var(--border);margin-top:40px;padding:28px 0 48px;
+         color:var(--muted);font-size:.9rem;text-align:center}
+  footer p{margin-bottom:6px}
+  .note{font-size:.85rem;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="logo">BA</div>
+  <h1>BeforeAccept</h1>
+  <p class="tagline">Android-приложение для водителей такси: плавающее окно показывает
+     прогноз стоимости поездки и повышающий коэффициент спроса в текущей точке —
+     до принятия заказа.</p>
+  <span class="badge">Android · в разработке · автор — ИП</span>
+</header>
+
+<section>
+  <h2>Что делает приложение</h2>
+  <div class="cards">
+    <div class="card">
+      <span class="icon">📍</span>
+      <h3>Надбавка в текущей точке</h3>
+      <p>Определяет геопозицию водителя и показывает повышающий коэффициент спроса
+         рядом с ним — чтобы было видно, где сейчас выгодно принимать заказы.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🪟</span>
+      <h3>Плавающее окно</h3>
+      <p>Компактный оверлей поверх других приложений: значение обновляется
+         автоматически, не требует переключения между приложениями.</p>
+    </div>
+    <div class="card">
+      <span class="icon">🗺️</span>
+      <h3>Карта спроса</h3>
+      <p>Отображение точек и зон с повышенной стоимостью на карте,
+         чтобы планировать перемещение по городу.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Источник данных</h2>
+  <div class="panel">
+    <p>Данные о стоимости поездок приложение получает <strong>через официальный
+       API информации о поездке Яндекс Go</strong> (программа вознаграждений
+       Яндекс Дистрибуции):</p>
+    <p><code>GET taxi-routeinfo.taxi.yandex.net/taxi_info</code> — прогноз стоимости
+       и повышающий коэффициент для точки подачи, авторизация партнёрскими
+       <code>clid</code> и <code>apikey</code>.</p>
+    <p>Приложение <strong>не оформляет заказы</strong>, не вмешивается в работу
+       приложений Яндекс Go и агрегаторов и не собирает персональные данные
+       пассажиров. Запросы выполняются с умеренной частотой и кэшированием
+       в соответствии с условиями API.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Статус проекта</h2>
+  <div class="panel">
+    <ol class="steps">
+      <li><strong>Рабочий прототип.</strong> Реализованы геопозиция, плавающее окно
+          и карта; идёт доработка интеграции с партнёрским API.</li>
+      <li><strong>Подключение к программе Яндекс Дистрибуции.</strong> Оформляется
+          партнёрский доступ (CLID / API-ключ) для ИП-разработчика.</li>
+      <li><strong>Бета-тестирование и публикация.</strong> После подключения API —
+          закрытая бета, затем релиз.</li>
+    </ol>
+    <p class="note">Скриншоты интерфейса будут добавлены на эту страницу по мере
+       готовности бета-версии.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Контакты</h2>
+  <div class="panel">
+    <p>Разработчик: <strong>droulee</strong> (индивидуальный предприниматель).</p>
+    <p>GitHub: <a href="https://github.com/droulee">github.com/droulee</a></p>
+    <p>Вопросы о проекте и сотрудничестве — через GitHub.</p>
+  </div>
+</section>
+
+<footer>
+  <p>BeforeAccept — независимый проект. Не является продуктом ООО «Яндекс»
+     и не аффилирован с ним.</p>
+  <p>Яндекс Go, Яндекс Такси — товарные знаки их правообладателей.</p>
+  <p>© 2026 droulee</p>
+</footer>
+
+</div>
+</body>
+</html>
